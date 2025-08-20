@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lead Generator Pro</title>
+    <style>
+        /* [Your beautiful CSS from the prompt goes here] */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; background: #f8fafc; color: #1e293b; line-height: 1.5; font-size: 14px; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 24px; }
+        .header { margin-bottom: 32px; }
+        .header h1 { font-size: 32px; font-weight: 700; color: #0f172a; margin-bottom: 8px; letter-spacing: -0.025em; }
+        .header p { color: #64748b; font-size: 16px; }
+        .search-section { background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; margin-bottom: 24px; box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1); }
+        .search-form { display: flex; gap: 12px; align-items: stretch; }
+        .search-input { flex: 1; padding: 12px 16px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; background: #ffffff; transition: all 0.2s ease; }
+        .search-input:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); }
+        .search-btn { padding: 12px 24px; background: #3b82f6; color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; }
+        .search-btn:hover { background: #2563eb; }
+        .search-btn:disabled { background: #9ca3af; cursor: not-allowed; }
+        .stop-btn { background: #ef4444; } /* Red color for stop button */
+        .stop-btn:hover { background: #dc2626; }
+        .hidden { display: none; }
+        .actions-bar { background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px 24px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1); }
+        .results-info { display: flex; align-items: center; gap: 12px; }
+        .results-count { background: #f1f5f9; color: #475569; padding: 4px 12px; border-radius: 20px; font-size: 13px; font-weight: 500; }
+        .action-buttons { display: flex; gap: 8px; }
+        .btn { padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 500; text-decoration: none; cursor: pointer; transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 6px; border: 1px solid transparent; }
+        .btn-primary { background: #059669; color: white; border-color: #059669; }
+        .btn-primary:hover { background: #047857; }
+        .btn-secondary { background: white; color: #6b7280; border-color: #d1d5db; }
+        .btn-secondary:hover { background: #f9fafb; color: #374151; }
+        .results-section, .actions-bar { display: none; }
+        .results-section.show, .actions-bar.show { display: block; }
+        .actions-bar.show { display: flex; }
+        .results-header { background: #f8fafc; border-bottom: 1px solid #e2e8f0; padding: 16px 24px; }
+        .results-title { font-size: 18px; font-weight: 600; color: #0f172a; }
+        .table-container { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; background: white; }
+        th { background: #f8fafc; border-bottom: 1px solid #e2e8f0; padding: 12px 16px; text-align: left; font-weight: 600; font-size: 12px; color: #374151; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; }
+        td { padding: 16px; border-bottom: 1px solid #f1f5f9; vertical-align: top; font-size: 14px; }
+        tr:hover { background: #f8fafc; }
+        tr:last-child td { border-bottom: none; }
+        .business-name { font-weight: 600; color: #0f172a; margin-bottom: 4px; }
+        .category { color: #64748b; font-size: 12px; background: #f1f5f9; padding: 2px 8px; border-radius: 12px; display: inline-block; }
+        .address { color: #475569; font-size: 13px; line-height: 1.4; }
+        .phone { color: #059669; font-weight: 500; text-decoration: none; }
+        .phone:hover { text-decoration: underline; }
+        .website { color: #3b82f6; text-decoration: none; font-size: 13px; word-break: break-all; }
+        .website:hover { text-decoration: underline; }
+        .rating { display: inline-flex; align-items: center; gap: 4px; background: #fef3c7; color: #92400e; padding: 4px 8px; border-radius: 12px; font-size: 12px; font-weight: 500; }
+        .reviews { color: #64748b; font-size: 12px; margin-top: 2px; }
+        .maps-link { background: #3b82f6; color: white; padding: 6px 12px; border-radius: 6px; text-decoration: none; font-size: 12px; font-weight: 500; transition: all 0.2s ease; display: inline-block; }
+        .maps-link:hover { background: #2563eb; }
+        .no-data { color: #9ca3af; font-style: italic; }
+        .empty-state { text-align: center; padding: 80px 24px; }
+        .empty-state h3 { font-size: 20px; font-weight: 600; color: #374151; margin-bottom: 8px; }
+        .empty-state p { color: #6b7280; max-width: 400px; margin: 0 auto; }
+        .loading { display: none; text-align: center; padding: 60px 24px; background: white; border: 1px solid #e2e8f0; border-radius: 12px; margin-bottom: 24px; }
+        .loading.show { display: block; }
+        .spinner { width: 32px; height: 32px; border: 2px solid #f3f4f6; border-top: 2px solid #3b82f6; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 16px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .loading-text { color: #6b7280; font-size: 14px; }
+        .initial-state-section { display: block; }
+        .initial-state-section.hidden { display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Lead Generator Pro</h1>
+            <p>Professional business lead generation from Google Maps</p>
+        </div>
+
+        <div class="search-section">
+            <form id="searchForm" class="search-form">
+                <input type="text" id="searchInput" name="search_query" class="search-input" placeholder="Search for businesses (e.g., dentists in London, restaurants in New York)" required>
+                <button type="submit" id="searchBtn" class="search-btn">Generate Leads</button>
+                <button type="button" id="stopBtn" class="search-btn stop-btn hidden">Stop Scraping</button>
+            </form>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <div class="loading-text">Searching and extracting business data... This may take a moment.</div>
+        </div>
+
+        <div class="actions-bar" id="actionsBar">
+            <div class="results-info">
+                <span class="results-count" id="resultsCount">0 leads found</span>
+            </div>
+            <div class="action-buttons">
+                <button id="downloadBtn" class="btn btn-primary">Download CSV</button>
+                <button id="clearBtn" class="btn btn-secondary">Clear Results</button>
+            </div>
+        </div>
+
+        <div class="results-section" id="resultsSection">
+             <div class="initial-state-section" id="initialState">
+                <div class="empty-state">
+                    <h3>Ready to generate leads</h3>
+                    <p>Enter your search criteria above to find and extract business information from Google Maps.</p>
+                </div>
+            </div>
+            <div class="table-container" style="display: none;" id="tableContainer">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Business</th>
+                            <th>Location</th>
+                            <th>Contact</th>
+                            <th>Online Presence</th>
+                            <th>Rating</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resultsBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Element References ---
+        const searchForm = document.getElementById('searchForm');
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const loadingDiv = document.getElementById('loading');
+        const actionsBar = document.getElementById('actionsBar');
+        const resultsSection = document.getElementById('resultsSection');
+        const resultsCountSpan = document.getElementById('resultsCount');
+        const resultsBody = document.getElementById('resultsBody');
+        const initialState = document.getElementById('initialState');
+        const tableContainer = document.getElementById('tableContainer');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        
+        // --- State Management ---
+        let eventSource;
+        let resultsCache = [];
+        let processedUrls = new Set(); // Use a Set for efficient duplicate checking
+
+        // --- Event Listeners ---
+        searchForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            startScraping();
+        });
+
+        stopBtn.addEventListener('click', () => {
+            if (eventSource) {
+                eventSource.close();
+                onScrapingEnd('Scraping stopped by user.');
+            }
+        });
+        
+        clearBtn.addEventListener('click', clearResults);
+        downloadBtn.addEventListener('click', downloadCSV);
+
+        // --- Core Functions ---
+        function startScraping() {
+            const query = searchInput.value;
+            if (!query) return;
+
+            // Reset UI for a new search
+            clearResults();
+            loadingDiv.classList.add('show');
+            initialState.classList.add('hidden');
+            searchBtn.classList.add('hidden');
+            stopBtn.classList.remove('hidden');
+            searchBtn.disabled = true;
+
+            // Start streaming connection
+            eventSource = new EventSource(`/scrape?search_query=${encodeURIComponent(query)}`);
+
+            eventSource.onmessage = (event) => {
+                const result = JSON.parse(event.data);
+                
+                if (result.error) {
+                     console.error("Scraping Error:", result.error);
+                     onScrapingEnd(`Error: ${result.error}`);
+                     return;
+                }
+
+                // --- DUPLICATE CHECK ---
+                // If we've already processed this URL, skip adding it.
+                if (!result.url || processedUrls.has(result.url)) {
+                    return; 
+                }
+                processedUrls.add(result.url); // Add new URL to the set
+
+                // Show results section on first result
+                if (resultsCache.length === 0) {
+                    loadingDiv.classList.remove('show');
+                    actionsBar.classList.add('show');
+                    resultsSection.classList.add('show');
+                    tableContainer.style.display = 'block';
+                }
+
+                resultsCache.push(result);
+                appendResultToTable(result);
+                updateResultsCount();
+            };
+
+            eventSource.addEventListener('done', (event) => {
+                onScrapingEnd('Scraping complete!');
+            });
+
+            eventSource.onerror = (err) => {
+                console.error('EventSource failed:', err);
+                onScrapingEnd('Error: Connection to server lost.');
+                if (eventSource) eventSource.close();
+            };
+        }
+
+        function onScrapingEnd(message) {
+            loadingDiv.classList.remove('show');
+            stopBtn.classList.add('hidden');
+            searchBtn.classList.remove('hidden');
+            searchBtn.disabled = false;
+            
+            if (resultsCache.length === 0) {
+                actionsBar.classList.remove('show');
+                resultsSection.classList.remove('show');
+                initialState.classList.remove('hidden');
+                initialState.querySelector('h3').textContent = message;
+                initialState.querySelector('p').textContent = 'Try a different search query or check the console for errors.';
+            }
+        }
+        
+        function appendResultToTable(result) {
+            const row = resultsBody.insertRow();
+            row.innerHTML = `
+                <td>
+                    <div class="business-name">${result.place_name || 'N/A'}</div>
+                    ${result.category ? `<div class="category">${result.category}</div>` : ''}
+                </td>
+                <td>
+                    <div class="address">${result.address || 'Address not available'}</div>
+                </td>
+                <td style="white-space: nowrap;">
+                    ${result.phone ? `<a href="tel:${result.phone}" class="phone">${result.phone}</a>` : '<span class="no-data">No phone</span>'}
+                </td>
+                <td>
+                    ${result.website ? `<a href="${result.website}" target="_blank" class="website">${result.website}</a>` : '<span class="no-data">No website</span>'}
+                </td>
+                <td>
+                    ${result.total_score ? `
+                        <div class="rating">★ ${result.total_score}</div>
+                        <div class="reviews">${result.reviews_count || '0'} reviews</div>
+                    ` : '<span class="no-data">No rating</span>'}
+                </td>
+                <td>
+                    <a href="${result.url}" target="_blank" class="maps-link">View Maps</a>
+                </td>
+            `;
+        }
+
+        function updateResultsCount() {
+            resultsCountSpan.textContent = `${resultsCache.length} unique leads found`;
+        }
+        
+        function clearResults() {
+            resultsBody.innerHTML = '';
+            resultsCache = [];
+            processedUrls.clear(); // Clear the set of processed URLs
+            actionsBar.classList.remove('show');
+            resultsSection.classList.remove('show');
+            tableContainer.style.display = 'none';
+            initialState.classList.remove('hidden');
+            initialState.querySelector('h3').textContent = 'Ready to generate leads';
+            initialState.querySelector('p').textContent = 'Enter your search criteria above to find and extract business information from Google Maps.';
+            updateResultsCount();
+        }
+
+        function downloadCSV() {
+            if (resultsCache.length === 0) {
+                alert("No results to download.");
+                return;
+            }
+            const headers = ["Place Name", "Category", "Address", "Phone", "Website", "Rating", "Reviews", "Google Maps URL"];
+            const rows = resultsCache.map(r => [
+                r.place_name, r.category, r.address, r.phone, r.website, r.total_score, r.reviews_count, r.url
+            ]);
+
+            let csvContent = "data:text/csv;charset=utf-8," 
+                + headers.join(",") + "\n" 
+                + rows.map(e => e.map(cell => `"${(cell || '').toString().replace(/"/g, '""')}"`).join(",")).join("\n");
+            
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "google_maps_leads.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
+</body>
+</html>
